@@ -16,6 +16,7 @@ const puzzle: Puzzle = {
   start: 'cat',
   target: 'dog',
   par: 3,
+  shortest: 3,
   difficulty: 'easy',
   solution: ['cat', 'cot', 'cog', 'dog'],
 };

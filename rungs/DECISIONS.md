@@ -22,14 +22,19 @@ One line per decision, and why. Newest at the bottom of each phase.
 - Graph built with the "bucket" trick (`_ish` → fish, dish, wish): O(n·L) instead of comparing every pair. Built lazily, cached; ~16 ms on a laptop.
 - Generator picks START, runs BFS, then picks TARGET from the reachable words at the right distance: solvable by construction, par known exactly.
 - Difficulty: easy = 3–4 letters, par 3–4; medium = 4 letters, par 5–6; hard = 5 letters, par 5–8. Measured: thousands of puzzles exist for every combination.
-- Seeded PRNG (Mulberry32) + FNV-1a hash of `rungs-daily-v1:YYYY-MM-DD`: same daily puzzle on every device, offline.
-- Daily uses the player's LOCAL date (like Wordle): each person's new puzzle arrives at their midnight.
+- Seeded PRNG (Mulberry32) and the FNV-1a hash of `rungs-daily-v1:YYYY-MM-DD` build the pinned schedule and supply an offline fallback outside its coverage.
+- Daily rolls over at 00:00 UTC worldwide so players share a puzzle and ID for the same UTC date.
 - Daily difficulty by weekday: Mon–Tue easy, Wed–Fri medium, Sat–Sun hard (people have more time at weekends).
 - Daily #1 = 2026-11-16 (`DAILY_EPOCH`). May change before release; must never change after.
-- Golden snapshot test pins known daily puzzles: any change to words or generator that would change "today's puzzle" fails loudly.
-- Hint = shortest route avoiding used words, common words first, then any valid word; reveals only the letter position. Returns `stuck` when no route exists (UI will suggest erasing a rung).
+- The v1 schedule pins puzzle data and derives the solution from the archived v1 dictionary. CI checks exact distances and solution legality against the current dictionary.
+- Hints follow a shortest route across all valid words while avoiding used words and prefer common words on ties. A dead end returns `stuck`.
 - Added `eraseLast` (undo) to the engine: on a real whiteboard you can wipe a rung, and without it a player can get permanently stuck. Score = final ladder length, so erasing can't be used to cheat.
 - Move errors are typed (`not-a-word`, `already-used`, …) instead of a boolean, so the UI can react differently to each.
+
+- The brief's "shortest possible path" means common-word `par` for scoring so valid rare-word shortcuts can earn Under par. `shortest` measures the all-word minimum.
+- Daily IDs use `daily-v1-<number>` for share links. Preserve published IDs and entries when extending the schedule.
+- Record a new SHA-256 whenever the bundled dictionary version changes so CI catches edits under an existing version.
+- Release blocker: extend schedule before 2029-06.
 
 ## Spec update (v2 prompt, before Phase 2)
 - Design direction changed from "whiteboard and red marker" to "casual arcade puzzle": dark calm background, bright chunky tiles, one colour per job. Phase 2 follows v2; the hand-drawn underline stays as our signature detail.

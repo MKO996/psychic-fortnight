@@ -9,8 +9,7 @@ export type Hint =
 
 /**
  * Reveals WHICH letter to change next, never the new word.
- * Looks for a shortest route that avoids words already on the ladder:
- * first with common words (fair), then with any valid word.
+ * Finds a shortest legal route, preferring common words among equally short routes.
  */
 export function getHint(
   current: string,
@@ -27,11 +26,10 @@ export function getHint(
   blocked.delete(from);
 
   const length = from.length as WordLength;
-  for (const tier of ['path', 'valid'] as const) {
-    const route = getGraph(length, tier, dictionary).shortestPath(from, to, blocked);
-    if (route && route.length >= 2) {
-      return { kind: 'position', position: changedIndex(route[0], route[1]) };
-    }
-  }
-  return { kind: 'stuck' };
+  const validRoute = getGraph(length, 'valid', dictionary).shortestPath(from, to, blocked);
+  if (!validRoute) return { kind: 'stuck' };
+
+  const commonRoute = getGraph(length, 'path', dictionary).shortestPath(from, to, blocked);
+  const route = commonRoute?.length === validRoute.length ? commonRoute : validRoute;
+  return { kind: 'position', position: changedIndex(route[0], route[1]) };
 }

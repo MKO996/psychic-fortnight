@@ -24,7 +24,7 @@ describe('FISH -> BOAT', () => {
 
   it('plays the full ladder to a solved state in 7 steps', () => {
     const par = findPar('fish', 'boat')!;
-    const puzzle: Puzzle = { start: 'fish', target: 'boat', par, difficulty: 'medium', solution: [] };
+    const puzzle: Puzzle = { start: 'fish', target: 'boat', par, shortest: 5, difficulty: 'medium', solution: [] };
     let state = startLadder(puzzle);
     let solved = false;
     for (const word of EXAMPLE.slice(1)) {
@@ -35,11 +35,11 @@ describe('FISH -> BOAT', () => {
     }
     expect(solved).toBe(true);
     expect(state.rungs).toEqual(EXAMPLE);
-    expect(rate(7, par)).toEqual(par === 7 ? { diff: 0, label: 'Par' } : { diff: 7 - par, label: `+${7 - par}` });
+    expect(rate(7, par)).toEqual({ diff: 2, label: '+2' });
   });
 
   it('cannot reuse a word: FISH -> DISH -> FISH is rejected', () => {
-    const puzzle: Puzzle = { start: 'fish', target: 'boat', par: 7, difficulty: 'medium', solution: [] };
+    const puzzle: Puzzle = { start: 'fish', target: 'boat', par: 5, shortest: 5, difficulty: 'medium', solution: [] };
     const step = playWord(startLadder(puzzle), 'dish');
     if (!step.ok) throw new Error('dish rejected');
     expect(playWord(step.state, 'fish')).toMatchObject({ ok: false, error: 'already-used' });

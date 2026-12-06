@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "Node16",
+    "resolveJsonModule": true,
+    "rootDir": "..",
+    "outDir": "../node_modules/.cache/rungs-tools",
+    "types": ["node"]
+  },
+  "include": ["build-daily.ts", "review-engine.ts"]
+}

@@ -90,7 +90,7 @@ export class WordGraph {
   }
 }
 
-const cache = new Map<string, WordGraph>();
+const cache = new WeakMap<Dictionary, Map<string, WordGraph>>();
 
 /** Graphs are built once per (dictionary, length, tier) and reused. */
 export function getGraph(
@@ -98,12 +98,16 @@ export function getGraph(
   tier: Tier,
   dictionary: Dictionary = getDictionary(),
 ): WordGraph {
-  if (dictionary !== getDictionary()) return new WordGraph(dictionary.wordSet(length, tier));
+  let graphs = cache.get(dictionary);
+  if (!graphs) {
+    graphs = new Map();
+    cache.set(dictionary, graphs);
+  }
   const key = `${length}:${tier}`;
-  let graph = cache.get(key);
+  let graph = graphs.get(key);
   if (!graph) {
     graph = new WordGraph(dictionary.wordSet(length, tier));
-    cache.set(key, graph);
+    graphs.set(key, graph);
   }
   return graph;
 }

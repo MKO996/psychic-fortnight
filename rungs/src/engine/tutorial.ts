@@ -14,6 +14,7 @@ export const TUTORIAL_PUZZLE: Puzzle = {
   start: 'cat',
   target: 'dog',
   par: 3,
+  shortest: 3,
   difficulty: 'easy',
   solution: ['cat', 'cot', 'dot', 'dog'],
 };

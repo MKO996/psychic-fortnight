@@ -22,6 +22,9 @@ Expo SDK 58 · React Native · TypeScript (strict) · Expo Router.
 ```bash
 npm install
 npm test               # engine tests (Jest)
+npm run test:tz        # engine tests in UTC, UTC+14 and UTC-11
+npm run build:daily    # rebuild the v1 schedule from the archived v1 dictionary
+npm run review:engine  # print both FISH -> BOAT routes and a checked detour hint
 npm run typecheck
 npx expo start         # run the app (from Phase 2)
 npm run build:words    # rebuild src/engine/data/words.json (needs: pip install -r wordlists/requirements.txt)

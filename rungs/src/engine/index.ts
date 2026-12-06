@@ -10,3 +10,4 @@ export * from './ladder';
 export * from './moves';
 export * from './random';
 export * from './tutorial';
+export * from './daily';
