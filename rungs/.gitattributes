@@ -1,2 +1,3 @@
-src/engine/data/words*.json text eol=lf
+src/engine/data/words.json text eol=lf
 src/engine/data/daily-schedule.*.json text eol=lf
+wordlists/archive/words*.json text eol=lf

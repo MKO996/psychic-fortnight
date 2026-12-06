@@ -50,6 +50,16 @@ describe('daily puzzle', () => {
     expect(ids).toEqual([132, 133, 133, 133, 133, 134].map((n) => `daily-v1-${n}`));
   });
 
+  it.each(['2026-11-01', '2026-11-15', '2026-11-16'])('returns Daily #1 for %s', (key) => {
+    const first = dailyPuzzle(DAILY_EPOCH);
+    expect(first).toMatchObject({ id: 'daily-v1-1', number: 1, dateKey: DAILY_EPOCH });
+    expect(dailyPuzzle(key)).toEqual(first);
+  });
+
+  it.each(['2026-02-30', '2026-11-00', '2026-11-1', 'invalid'])('rejects invalid date key %s', (key) => {
+    expect(() => dailyPuzzle(key)).toThrow('Bad date key');
+  });
+
   it('golden: known dates keep their puzzles', () => {
     const golden = ['2026-11-16', '2026-11-18', '2026-11-21', '2027-01-01'].map((key) => {
       const p = dailyPuzzle(key);

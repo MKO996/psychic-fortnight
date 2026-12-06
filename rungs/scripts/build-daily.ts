@@ -13,21 +13,27 @@ export function sha256(bytes: Buffer): string {
 }
 
 export function buildDailySchedule(): string {
-  const bytes = readFileSync(resolve(dataDir, 'words.v1.json'));
+  const bytes = readFileSync(resolve('wordlists/archive/words.v1.json'));
   const words = JSON.parse(bytes.toString('utf8'));
   const dictionary = createDictionary(words);
   const epoch = Date.parse(`${DAILY_EPOCH}T00:00:00Z`);
   const entries = Array.from({ length: dailyNumber(LAST_DATE) }, (_, index) => {
     const key = utcDateKey(new Date(epoch + index * 86_400_000));
-    const { dateKey, number, start, target, par, shortest, difficulty } = seededDailyPuzzle(key, dictionary);
-    return { dateKey, number, start, target, par, shortest, difficulty };
+    const { dateKey, number, start, target, par, shortest, difficulty, solution } = seededDailyPuzzle(key, dictionary);
+    return JSON.stringify({ dateKey, number, start, target, par, shortest, difficulty, route: solution });
   });
-  return JSON.stringify({
-    scheduleVersion: 1,
-    dictionaryVersion: words.version,
-    dictionarySha256: sha256(bytes),
-    entries,
-  }, null, 2) + '\n';
+
+  return [
+    '{',
+    '  "scheduleVersion": 1,',
+    `  "dictionaryVersion": ${words.version},`,
+    `  "dictionarySha256": "${sha256(bytes)}",`,
+    '  "entries": [',
+    entries.map((entry) => `    ${entry}`).join(',\n'),
+    '  ]',
+    '}',
+    '',
+  ].join('\n');
 }
 
 if (require.main === module) writeFileSync(scheduleFile, buildDailySchedule());

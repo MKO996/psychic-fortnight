@@ -66,12 +66,12 @@ describe('ladder', () => {
 
 describe('hint', () => {
   it('points to the next letter on a shortest route', () => {
-    expect(getHint('cat', 'dog', ['cat'], dict)).toEqual({ kind: 'position', position: 1 });
+    expect(getHint('cat', 'dog', ['cat'], dict)).toEqual({ kind: 'position', position: 1, source: 'common' });
   });
 
   it('routes around used words, using rare words if it must', () => {
     // cot is used, so the only way is cat-bat-bot-bog-dog: change letter 0 first.
-    expect(getHint('cat', 'dog', ['cat', 'cot'], dict)).toEqual({ kind: 'position', position: 0 });
+    expect(getHint('cat', 'dog', ['cat', 'cot'], dict)).toEqual({ kind: 'position', position: 0, source: 'any' });
   });
 
   it('says solved or stuck when there is nothing to hint', () => {

@@ -20,14 +20,15 @@ const detour = valid.neighbors(closer).find((word) =>
     && valid.shortestPath(word, target, new Set([start, closer])),
 )!;
 const played = [start, closer, detour];
-const route = valid.shortestPath(detour, target, new Set([start, closer]))!;
 const hint = getHint(detour, target, played);
-const next = valid.neighbors(detour).find((word) =>
-  hint.kind === 'position'
-    && isValidMove(detour, word, played)
+if (hint.kind !== 'position') throw new Error('Expected a detour hint');
+const graph = hint.source === 'common' ? common : valid;
+const route = graph.shortestPath(detour, target, new Set([start, closer]))!;
+const next = graph.neighbors(detour).find((word) =>
+  isValidMove(detour, word, played)
     && detour[hint.position] !== word[hint.position]
-    && valid.shortestPath(word, target, new Set(played))?.length === route.length - 1,
+    && graph.shortestPath(word, target, new Set(played))?.length === route.length - 1,
 )!;
 console.log(`Played: ${print(played)}`);
 console.log(`Hint: ${JSON.stringify(hint)} (zero-based position)`);
-console.log(`Proof: ${print([detour, next])} reduces remaining distance from ${route.length - 1} to ${route.length - 2}.`);
+console.log(`Proof: ${print([detour, next])} reduces remaining ${hint.source} distance from ${route.length - 1} to ${route.length - 2}.`);

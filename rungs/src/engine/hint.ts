@@ -3,14 +3,11 @@ import { getGraph } from './graph';
 import { changedIndex } from './moves';
 
 export type Hint =
-  | { kind: 'position'; position: number } // "change letter number N" (0-based)
+  | { kind: 'position'; position: number; source: 'common' | 'any' } // Position is zero-based.
   | { kind: 'solved' }
   | { kind: 'stuck' }; // no way forward without erasing a rung
 
-/**
- * Reveals WHICH letter to change next, never the new word.
- * Finds a shortest legal route, preferring common words among equally short routes.
- */
+/** Reveals the next letter position on the shortest common route, with an all-word fallback. */
 export function getHint(
   current: string,
   target: string,
@@ -24,12 +21,15 @@ export function getHint(
   const blocked = new Set<string>();
   for (const w of usedWords) blocked.add(w.toLowerCase());
   blocked.delete(from);
+  if (blocked.has(to)) return { kind: 'stuck' };
 
   const length = from.length as WordLength;
+  const commonRoute = getGraph(length, 'path', dictionary).shortestPath(from, to, blocked);
+  if (commonRoute) {
+    return { kind: 'position', position: changedIndex(from, commonRoute[1]), source: 'common' };
+  }
+
   const validRoute = getGraph(length, 'valid', dictionary).shortestPath(from, to, blocked);
   if (!validRoute) return { kind: 'stuck' };
-
-  const commonRoute = getGraph(length, 'path', dictionary).shortestPath(from, to, blocked);
-  const route = commonRoute?.length === validRoute.length ? commonRoute : validRoute;
-  return { kind: 'position', position: changedIndex(route[0], route[1]) };
+  return { kind: 'position', position: changedIndex(from, validRoute[1]), source: 'any' };
 }

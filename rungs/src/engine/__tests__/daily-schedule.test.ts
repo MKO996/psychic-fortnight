@@ -28,18 +28,20 @@ it('covers every UTC day with legal solutions and exact distances in the current
   const epoch = Date.parse(`${DAILY_EPOCH}T00:00:00Z`);
   const dictionary = getDictionary();
   for (const [index, entry] of schedule.entries.entries()) {
-    const { dateKey, number, start, target, par, shortest } = entry;
+    const { dateKey, number, start, target, par, shortest, route } = entry;
     const key = utcDateKey(new Date(epoch + index * 86_400_000));
     const length = start.length as WordLength;
     const path = getGraph(length, 'path').shortestPath(start, target);
     const valid = getGraph(length, 'valid').shortestPath(start, target);
     const puzzle = dailyPuzzle(key);
     const legal = dictionary.isWord(start) && dictionary.isWord(target)
-      && puzzle.solution.every((word, i, route) => i === 0 || isValidMove(route[i - 1], word, route.slice(0, i)));
+      && route[0] === start && route.at(-1) === target && route.length === par + 1
+      && route.every((word, i) => i === 0 || isValidMove(route[i - 1], word, route.slice(0, i)));
     expect({ key, number: index + 1, par: path && path.length - 1, shortest: valid && valid.length - 1, legal })
       .toEqual({ key: dateKey, number, par, shortest, legal: true });
     expect(shortest).toBeLessThanOrEqual(par);
-    expect(puzzle).toMatchObject({ ...entry, id: `daily-v1-${number}` });
+    const { route: solution, ...fields } = entry;
+    expect(puzzle).toMatchObject({ ...fields, solution, id: `daily-v1-${number}` });
   }
 }, 30_000);
 

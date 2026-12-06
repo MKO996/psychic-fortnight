@@ -26,8 +26,8 @@ One line per decision, and why. Newest at the bottom of each phase.
 - Daily rolls over at 00:00 UTC worldwide so players share a puzzle and ID for the same UTC date.
 - Daily difficulty by weekday: Mon–Tue easy, Wed–Fri medium, Sat–Sun hard (people have more time at weekends).
 - Daily #1 = 2026-11-16 (`DAILY_EPOCH`). May change before release; must never change after.
-- The v1 schedule pins puzzle data and derives the solution from the archived v1 dictionary. CI checks exact distances and solution legality against the current dictionary.
-- Hints follow a shortest route across all valid words while avoiding used words and prefer common words on ties. A dead end returns `stuck`.
+- The v1 schedule stores its own routes so the archived v1 dictionary is only needed for regeneration and CI checks the routes against the current dictionary.
+- Hints use the shortest common-word route first so new players get familiar words, with all-word fallback when no common route exists.
 - Added `eraseLast` (undo) to the engine: on a real whiteboard you can wipe a rung, and without it a player can get permanently stuck. Score = final ladder length, so erasing can't be used to cheat.
 - Move errors are typed (`not-a-word`, `already-used`, …) instead of a boolean, so the UI can react differently to each.
 
@@ -35,6 +35,8 @@ One line per decision, and why. Newest at the bottom of each phase.
 - Daily IDs use `daily-v1-<number>` for share links. Preserve published IDs and entries when extending the schedule.
 - Record a new SHA-256 whenever the bundled dictionary version changes so CI catches edits under an existing version.
 - Release blocker: extend schedule before 2029-06.
+
+- Valid dates before the epoch return Daily #1 so a mis-set clock cannot produce a negative puzzle number or share ID.
 
 ## Spec update (v2 prompt, before Phase 2)
 - Design direction changed from "whiteboard and red marker" to "casual arcade puzzle": dark calm background, bright chunky tiles, one colour per job. Phase 2 follows v2; the hand-drawn underline stays as our signature detail.
